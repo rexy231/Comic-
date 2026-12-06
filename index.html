@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>आईने का सच – Comic Reel</title>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07070c;--ink:#f2efe6;--red:#d6213a;--paper:#f6f1dc}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#000;font-family:'Mukta',system-ui,sans-serif;color:var(--ink)}
+body{display:flex;align-items:center;justify-content:center}
+#reel{position:relative;height:min(100vh,calc(100vw*16/9));aspect-ratio:9/16;background:var(--bg);overflow:hidden;border:3px solid var(--ink)}
+svg{position:absolute;inset:0;width:100%;height:100%}
+.cap{position:absolute;left:5%;right:5%;top:4%;background:var(--paper);color:#111;border:3px solid #111;padding:.5em .7em;font-weight:800;font-size:clamp(14px,4.4vw,26px);box-shadow:5px 5px 0 var(--red);transform:rotate(-1deg)}
+.bub{position:absolute;left:6%;right:6%;bottom:7%;background:#fff;color:#111;border:3px solid #111;border-radius:22px;padding:.7em .9em;font-weight:800;font-size:clamp(15px,4.8vw,28px);line-height:1.35;text-align:center}
+.bub.red{background:#1a0207;color:#ff6b7f;border-color:var(--red)}
+.cap:empty,.bub:empty{display:none}
+#bar{position:absolute;left:0;top:0;height:5px;background:var(--red);width:0}
+#hint{position:absolute;bottom:1.5%;width:100%;text-align:center;font-size:11px;opacity:.5}
+#black{position:absolute;inset:0;background:#000;opacity:0;transition:opacity 1.2s;pointer-events:none}
+.shake{animation:sh .35s infinite}
+@keyframes sh{0%{transform:translate(0)}25%{transform:translate(-3px,2px)}50%{transform:translate(3px,-2px)}75%{transform:translate(-2px,-3px)}100%{transform:translate(0)}}
+.pulse{animation:pl 1s infinite alternate}
+@keyframes pl{to{opacity:.35}}
+#scene{transition:transform 3.4s ease-out;transform-origin:50% 55%}
+#scene.zoom{transform:scale(1.35)}
+.hide{opacity:0}
+g{transition:opacity .6s}
+</style></head>
+<body>
+<div id="reel">
+<svg id="scene" viewBox="0 0 360 640">
+  <rect width="360" height="640" fill="#0b0b14"/>
+  <rect y="470" width="360" height="170" fill="#14121c"/>
+  <!-- door -->
+  <g id="door"><rect x="22" y="150" width="105" height="320" fill="#2b1d14" stroke="#000" stroke-width="4"/>
+  <rect x="34" y="165" width="80" height="120" fill="#35241a" stroke="#000" stroke-width="3"/>
+  <circle cx="112" cy="320" r="6" fill="#c9a24a"/></g>
+  <!-- mirror -->
+  <rect x="190" y="130" width="140" height="250" rx="70" fill="#1d2b3a" stroke="#c9a24a" stroke-width="6"/>
+  <rect x="198" y="138" width="124" height="234" rx="62" fill="#0f1a26"/>
+  <!-- shadow in mirror -->
+  <g id="shadow" class="hide"><ellipse cx="260" cy="250" rx="26" ry="70" fill="#000" opacity=".85"/></g>
+  <!-- old man in mirror -->
+  <g id="oldman" class="hide"><circle cx="262" cy="215" r="24" fill="#cdbba0"/>
+    <path d="M238 210q24-34 48 0" fill="#e8e8e8"/>
+    <rect x="228" y="238" width="68" height="120" rx="20" fill="#2a2a2a"/>
+    <circle cx="253" cy="213" r="3.5" fill="#000"/><circle cx="271" cy="213" r="3.5" fill="#000"/>
+    <path d="M250 228q12 14 24 0" stroke="#400" stroke-width="3" fill="#300"/></g>
+  <!-- Aarav (back view) -->
+  <g id="aarav"><circle cx="190" cy="360" r="30" fill="#e0b48a"/>
+    <path d="M160 355q30-45 60 0v-10q-30-30-60 0z" fill="#111"/>
+    <rect x="150" y="390" width="80" height="150" rx="26" fill="#2f5d8a"/>
+    <rect x="160" y="530" width="26" height="90" fill="#222"/><rect x="194" y="530" width="26" height="90" fill="#222"/></g>
+  <!-- phone glow -->
+  <g id="phone" class="hide"><rect x="222" y="440" width="34" height="58" rx="6" fill="#111" stroke="#7ad" stroke-width="3"/>
+    <rect x="227" y="447" width="24" height="40" fill="#7ad" class="pulse"/></g>
+  <rect id="vig" width="360" height="640" fill="url(#v)"/>
+  <defs><radialGradient id="v"><stop offset="55%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity=".85"/></radialGradient></defs>
+</svg>
+<div id="bar"></div>
+<div class="cap" id="cap"></div>
+<div class="bub" id="bub"></div>
+<div id="black"></div>
+<div id="hint">टैप करें: रोकें / अगला</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const S=[
+{c:"उसने धीरे से कमरे के दरवाजे की तरफ देखा।",s:[]},
+{c:"तभी उसके पीछे रखे आईने में एक परछाई दिखाई दी।",s:["shadow"],z:1},
+{c:"वह पलटा…",b:"कमरे में कोई नहीं था।",s:[],shake:1},
+{c:"तभी फोन दोबारा बजा।",s:["phone"],shake:1},
+{c:"आरव ने फोन उठाया। इस बार दूसरी तरफ से उसकी ही आवाज आई…",b:"“आरव… दरवाजा मत खोलना। मैं बाहर नहीं… तुम्हारे पीछे हूँ।”",r:1,s:["phone"]},
+{c:"कैमरा धीरे-धीरे आईने की तरफ घूमता है…",s:["shadow"],z:1},
+{c:"आईने में आरव अकेला नहीं था।",b:"उसके पीछे एक बूढ़ा आदमी खड़ा मुस्कुरा रहा था।",s:["oldman"],z:1,shake:1},
+{c:"फोन पर आखिरी आवाज आई…",b:"“बेटा… अब तुम्हें सच पता चल गया।”",r:1,s:["oldman","phone"]},
+{c:"",b:"",s:["oldman"],black:1}
+];
+const D=3800;let i=-1,t,paused=false;
+function show(n){
+  i=n;const p=S[i];
+  ["shadow","oldman","phone"].forEach(k=>$(k).classList.toggle("hide",!(p.s||[]).includes(k)));
+  $("cap").textContent=p.c||"";$("bub").textContent=p.b||"";$("bub").className="bub"+(p.r?" red":"");
+  const sc=$("scene");sc.classList.remove("zoom","shake");void sc.offsetWidth;
+  if(p.z)sc.classList.add("zoom");if(p.shake)sc.classList.add("shake");
+  $("black").style.opacity=p.black?1:0;
+  $("bar").style.transition="none";$("bar").style.width=(i/(S.length-1)*100)+"%";
+  clearTimeout(t);
+  if(!paused&&i<S.length-1)t=setTimeout(()=>show(i+1),p.black?0:D+(p.b?900:0));
+  if(p.black){$("hint").textContent="फिर से देखने के लिए टैप करें";}
+}
+$("reel").addEventListener("click",()=>{
+  if(i===S.length-1){$("hint").textContent="टैप करें: रोकें / अगला";paused=false;show(0);return}
+  if(paused){paused=false;show(i+1)}else{paused=true;clearTimeout(t);$("hint").textContent="रुका है — अगला पैनल देखने के लिए टैप करें"}
+});
+show(0);
+</script>
+</body></html>
+  
